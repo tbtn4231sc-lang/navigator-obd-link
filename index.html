@@ -3,223 +3,160 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f172a">
-<title>Navigator Link</title>
-<style>
-  :root { --bg:#0f172a; --card:#1e293b; --ink:#f1f5f9; --mute:#94a3b8; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --acc:#38bdf8; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.45 system-ui,Roboto,sans-serif; padding:14px; padding-bottom:60px; max-width:760px; margin-inline:auto; }
-  h1 { font-size:22px; margin:4px 0 2px; }
-  p.sub { color:var(--mute); margin:0 0 12px; }
-  .card { background:var(--card); border-radius:14px; padding:14px; margin:12px 0; }
-  .card h2 { font-size:17px; margin:0 0 8px; }
-  button { width:100%; min-height:52px; font-size:18px; font-weight:600; border:0; border-radius:12px; margin:6px 0; background:var(--acc); color:#04243a; }
-  button.sec { background:#334155; color:var(--ink); }
-  button:disabled { opacity:.4; }
-  ol { margin:6px 0 0 20px; padding:0; } li { margin:4px 0; }
-  .pill { display:inline-block; padding:2px 10px; border-radius:99px; font-size:14px; font-weight:700; }
-  .ok { background:#14532d; color:#bbf7d0; } .bad { background:#7f1d1d; color:#fecaca; } .warn { background:#78350f; color:#fde68a; }
-  table { width:100%; border-collapse:collapse; } td { padding:6px 4px; border-bottom:1px solid #334155; } td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
-  pre { background:#020617; border-radius:10px; padding:10px; overflow:auto; max-height:260px; font-size:13px; white-space:pre-wrap; word-break:break-word; }
-  .code { font-weight:700; color:#fde68a; }
-  small { color:var(--mute); }
-</style>
+<meta name="theme-color" content="#0a0f10">
+<meta name="color-scheme" content="dark">
+<title>Navigator link</title>
+<link rel="preload" href="fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230a0f10%27/%3E%3Cpath d=%27M6 22a10 10 0 1120 0%27 fill=%27none%27 stroke=%27%238fd8ee%27 stroke-width=%273%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M16 22l5-7%27 stroke=%27%23ff7b4a%27 stroke-width=%273%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<h1>🚙 Navigator Link</h1>
-<p class="sub">Read-only scanner page for the 2010 Lincoln Navigator. It only <b>looks</b> — it never changes or erases anything in the car.</p>
+<body data-mode="real">
+<div class="app" id="app" data-view="connect">
 
-<div class="card">
-  <h2>Before you start</h2>
-  <ol>
-    <li>Scanner plugged into the OBD2 port, key to <b>ON</b> (engine running is fine too).</li>
-    <li><b>Close the scanner's own app</b> completely (it can only talk to one app at a time).</li>
-    <li>Use <b>Chrome</b> on your Android phone or tablet, with Bluetooth and Location turned on.</li>
-  </ol>
-</div>
+  <div class="head">
+    <header class="topbar">
+      <p class="brand">Navigator link</p>
+      <p class="readonly"><span data-icon="lock"></span><span>Read-only. It never changes your car.</span></p>
+    </header>
 
-<div class="card">
-  <button id="connect">1. Connect to scanner</button>
-  <div id="status"><span class="pill warn">Not connected</span></div>
-  <button id="scan" class="sec" disabled>2. Run checkup (codes + live data)</button>
-  <button id="share" class="sec" disabled>3. Share report with Antigravity</button>
-  <small>Sharing opens your phone's share sheet. Pick Antigravity (or Google Drive) and send it to me.</small>
-</div>
+    <div class="demobar" id="demobar" hidden role="status">
+      <p><strong>Demo data.</strong> Nothing on this screen comes from a real car.</p>
+      <button type="button" class="btn demo-exit" id="demoExit">Exit demo</button>
+    </div>
+  </div>
 
-<div id="results" class="card" hidden>
-  <h2>Results</h2>
-  <div id="summary"></div>
-  <div id="codes"></div>
-  <table id="live"></table>
-</div>
+  <nav class="nav" aria-label="Steps and tools">
+    <button type="button" class="nav-btn" data-view="connect"><span class="nav-ico" data-icon="bluetooth"></span><span class="nav-label">Connect</span><span class="nav-done" data-icon="check" hidden></span><span class="sr"></span></button>
+    <button type="button" class="nav-btn" data-view="check"><span class="nav-ico" data-icon="engine"></span><span class="nav-label">Check</span><span class="nav-done" data-icon="check" hidden></span><span class="sr"></span></button>
+    <button type="button" class="nav-btn" data-view="share"><span class="nav-ico" data-icon="share"></span><span class="nav-label">Share</span><span class="nav-done" data-icon="check" hidden></span><span class="sr"></span></button>
+    <button type="button" class="nav-btn" data-view="gauges"><span class="nav-ico" data-icon="gauge"></span><span class="nav-label">Gauges</span><span class="sr"></span></button>
+    <button type="button" class="nav-btn" data-view="help"><span class="nav-ico" data-icon="help"></span><span class="nav-label">Help</span><span class="sr"></span></button>
+  </nav>
 
-<div class="card">
-  <h2>Activity log</h2>
-  <pre id="log">Waiting…</pre>
-  <button id="copy" class="sec">Copy report text</button>
-  <button id="dl" class="sec">Save report as file</button>
+  <main class="main" id="main">
+    <p class="sr" id="announcer" role="status" aria-live="polite"></p>
+
+    <section class="hero" id="hero" data-tone="idle" aria-labelledby="heroTitle">
+      <div class="hero-head">
+        <span class="lamp" id="lampIcon"></span>
+        <h1 id="heroTitle" tabindex="-1">Not connected</h1>
+      </div>
+      <p class="hero-text" id="heroText"></p>
+      <div class="progress" id="heroProgress" role="progressbar" aria-label="Checkup progress" aria-valuemin="0" aria-valuemax="100" hidden>
+        <span class="progress-bar" id="heroProgressBar"></span>
+      </div>
+      <p class="hero-step" id="heroStep"></p>
+      <div class="hero-actions">
+        <button type="button" class="btn primary" id="primaryBtn">Connect to scanner</button>
+        <button type="button" class="btn quiet" id="secondaryBtn" hidden>Open help</button>
+      </div>
+      <p class="muted" id="heroNote" hidden></p>
+    </section>
+
+    <div class="views">
+
+      <section class="view" id="view-connect">
+        <h2>Get ready to connect</h2>
+        <ol class="steps">
+          <li>Plug the scanner into the OBD2 port under the dashboard on the driver's side.</li>
+          <li>Turn the key to <strong>ON</strong>. The engine can be off or running.</li>
+          <li><strong>Close the scanner's own app</strong> completely. A scanner can only talk to one app at a time.</li>
+          <li>Use <strong>Chrome</strong> on your Android phone or tablet, with Bluetooth and Location turned on.</li>
+        </ol>
+        <p class="muted">This page asks the car questions and writes down the answers. It cannot erase codes or change settings.</p>
+
+        <div class="section" id="demoSection">
+          <h2>Try it without the car</h2>
+          <p>See how the screens work with made-up numbers. Nothing is read from a car.</p>
+          <button type="button" class="btn quiet" id="demoStart">Try demo with fake data</button>
+          <label class="field" for="demoScenario">
+            <span>What the demo car has</span>
+            <select id="demoScenario">
+              <option value="codes">Some trouble codes</option>
+              <option value="clean">No trouble codes</option>
+              <option value="error">A car that does not answer</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="view" id="view-check" hidden>
+        <h2>Your results</h2>
+        <div id="results"></div>
+      </section>
+
+      <section class="view" id="view-share" hidden>
+        <h2>Share your report</h2>
+        <p>Send it to Antigravity, a mechanic, or keep a copy. It has no name, address or location in it.</p>
+        <p class="needs" id="shareNeeds">There is nothing to share yet. <button type="button" class="link" id="shareGoCheck">Check your car first</button></p>
+        <label class="sr" for="reportBox">Report text</label>
+        <textarea id="reportBox" class="report" readonly rows="12"></textarea>
+        <label class="switch"><input type="checkbox" id="vinSwitch" disabled><span>Include the VIN. Off unless you want it.</span></label>
+        <label class="switch"><input type="checkbox" id="logSwitch"><span>Include the technical log. Helps when something went wrong.</span></label>
+        <div class="actions">
+          <button type="button" class="btn primary" id="shareBtn" hidden>Share report</button>
+          <button type="button" class="btn quiet" id="copyBtn">Copy report</button>
+          <button type="button" class="btn quiet" id="saveBtn">Save as file</button>
+        </div>
+        <p class="feedback" id="shareFeedback" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="view" id="view-gauges" hidden>
+        <h2>Live gauges</h2>
+        <p id="liveHint" class="muted"></p>
+        <p class="needs" id="liveNeeds">Connect to the scanner first. <button type="button" class="link" id="liveGoConnect">Go to Connect</button></p>
+        <button type="button" class="btn primary live-btn" id="liveBtn" aria-pressed="false">Start live gauges</button>
+        <div class="dials" id="dials"></div>
+        <div class="tiles" id="tiles"></div>
+        <p class="muted">Fuel trim shows how much extra fuel (plus) or less fuel (minus) the computer is adding. Numbers near zero are healthy.</p>
+      </section>
+
+      <section class="view" id="view-help" hidden>
+        <h2>Scanner will not connect?</h2>
+        <p>Work down this list. Most problems are one of the first four.</p>
+        <ol class="steps">
+          <li><strong>Check the scanner type.</strong> This page only works with Bluetooth LE (BLE) scanners that speak the common ELM327 language. Older classic Bluetooth scanners (the kind that ask for a pairing PIN like 1234) cannot connect from a web page on Android. Some scanners, like the KINGBOLEN Ediag Elite, are built for their own app and may connect here without answering our checks. If that happens, share the technical log below so we can inspect its channels.</li>
+          <li><strong>Use Chrome on Android.</strong> Chrome on an Android phone or tablet works. iPhones and iPads cannot do this, and many other browsers cannot either.</li>
+          <li><strong>Check the address starts with https.</strong> Bluetooth only works on secure pages. The check below shows the result.</li>
+          <li><strong>Turn on the permissions.</strong> Turn on Bluetooth and Location. When Chrome asks, allow Nearby devices. If you said no before, open Android Settings, Apps, Chrome, Permissions and turn them on.</li>
+          <li><strong>Close other apps.</strong> Close the Ediag app and any other scanner app completely. A scanner can usually talk to only one app at a time.</li>
+          <li><strong>Wake the car up.</strong> Plug the scanner in firmly, turn the key to ON, wait ten seconds, then tap Connect. The scanner light should come on.</li>
+          <li><strong>Pick the right name.</strong> If you are not sure which item is the scanner, unplug it, look at the list, plug it back in, and pick the new one. If nothing appears at all, open chrome://bluetooth-internals in Chrome, tap Devices, then Start scan to see if your phone sees the scanner.</li>
+        </ol>
+
+        <div class="section">
+          <h2>Other apps and tools for a 2010 Navigator</h2>
+          <p>This page reads standard engine codes and live data. For Lincoln-specific modules like rear air suspension, power running boards, ABS, body controls and TPMS, use one of these:</p>
+          <ul class="steps">
+            <li><strong>Ediag app (try first with your Ediag Elite):</strong> the vendor lists Ford and medium-speed CAN support inside its own app. <a class="link" href="https://play.google.com/store/apps/details?id=com.kingbolen.ediag" target="_blank" rel="noopener">Ediag on Google Play</a></li>
+            <li><strong>FORScan on your Windows laptop (best for Ford and Lincoln modules):</strong> proven for reading air suspension, running boards, ABS and body computers. Pair it with a recommended USB adapter. <a class="link" href="https://www.obdlink.com/products/obdlink-ex/" target="_blank" rel="noopener">OBDLink EX USB adapter</a></li>
+            <li><strong>Car Scanner ELM OBD2 (for engine codes and live data):</strong> free phone app that works with standard BLE ELM327 adapters. <a class="link" href="https://www.carscanner.info/choosing-obdii-adapter/" target="_blank" rel="noopener">Car Scanner adapter guide</a></li>
+            <li><strong>Check recalls by VIN:</strong> look up any open safety recalls for your exact truck. <a class="link" href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">NHTSA recall lookup</a></li>
+          </ul>
+          <a class="link" href="https://github.com/tbtn4231sc-lang/navigator-obd-link/blob/main/docs/RESEARCH.md" target="_blank" rel="noopener">Read the full research and scanner notes</a>
+        </div>
+
+        <div class="section">
+          <h2>What this browser can do</h2>
+          <dl class="facts" id="checks"></dl>
+        </div>
+
+        <div class="section">
+          <h2>Technical log</h2>
+          <p class="muted">Short notes on what the scanner said. Share it if someone is helping you fix a problem.</p>
+          <pre id="logBox" class="log" tabindex="0">Nothing yet.</pre>
+          <button type="button" class="btn quiet" id="helpDemo">Try demo with fake data</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
 </div>
 
 <script src="obd.js"></script>
-<script>
-const $ = id => document.getElementById(id);
-const logEl = $('log');
-let logLines = [];
-function log(s) { logLines.push(s); logEl.textContent = logLines.join('\n'); logEl.scrollTop = logEl.scrollHeight; }
-function setStatus(txt, cls) { $('status').innerHTML = `<span class="pill ${cls}">${txt}</span>`; }
-
-// Bluetooth "service" ids that cheap OBD2 adapters commonly use. We need to list them up front,
-// otherwise Chrome refuses to let the page look inside the scanner.
-const KNOWN_SERVICES = [
-  0xfff0, 0xffe0, 0xffe1, 0xfffe, 0xae00, 0xff00, 0xfee7, 0x18f0, 0x1800, 0x1801, 0x180a,
-  '0000fff0-0000-1000-8000-00805f9b34fb', '0000ffe0-0000-1000-8000-00805f9b34fb',
-  'e7810a71-73ae-499d-8c15-faa9aef0c3f2', '6e400001-b5a3-f393-8969-766b22c3ea96',
-  '49535343-fe7d-4ae5-8fa9-9fafd205e455', '00001101-0000-1000-8000-00805f9b34fb'
-];
-
-let device, writeChar, notifyChar, buffer = '', waiter = null, results = null, busy = Promise.resolve();
-
-async function connect() {
-  if (!navigator.bluetooth) { log('This browser cannot use Bluetooth. Open this page in Chrome on Android.'); setStatus('Use Chrome on Android', 'bad'); return; }
-  try {
-    setStatus('Choose your scanner in the pop-up…', 'warn');
-    device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: KNOWN_SERVICES });
-    log('Picked: ' + (device.name || '(no name)'));
-    device.addEventListener('gattserverdisconnected', () => { setStatus('Disconnected', 'bad'); $('scan').disabled = true; log('Scanner disconnected.'); });
-    const server = await device.gatt.connect();
-    const services = await server.getPrimaryServices();
-    log('Services found: ' + services.length);
-    writeChar = notifyChar = null;
-    for (const s of services) {
-      const chars = await s.getCharacteristics();
-      for (const c of chars) {
-        const p = c.properties;
-        log(`  ${s.uuid.slice(4,8)} / ${c.uuid.slice(4,8)}  ${['read','write','writeWithoutResponse','notify','indicate'].filter(k => p[k]).join(',')}`);
-        if (s.uuid.startsWith('00001800') || s.uuid.startsWith('00001801') || s.uuid.startsWith('0000180a')) continue;
-        if ((p.notify || p.indicate) && !notifyChar) notifyChar = c;
-        if ((p.write || p.writeWithoutResponse) && !writeChar) writeChar = c;
-      }
-    }
-    if (!writeChar || !notifyChar) throw new Error('Could not find the send/receive channels on this scanner. Please send me the activity log below.');
-    await notifyChar.startNotifications();
-    notifyChar.addEventListener('characteristicvaluechanged', e => {
-      buffer += new TextDecoder().decode(e.target.value);
-      if (buffer.includes('>') && waiter) { const w = waiter; waiter = null; w(buffer); buffer = ''; }
-    });
-    log('Using notify=' + notifyChar.uuid.slice(4,8) + ' write=' + writeChar.uuid.slice(4,8));
-    await initAdapter();
-    setStatus('Connected: ' + (device.name || 'scanner'), 'ok');
-    $('scan').disabled = false;
-  } catch (e) {
-    log('Problem: ' + e.message);
-    setStatus('Could not connect', 'bad');
-  }
-}
-
-function rawSend(cmd, timeout = 9000) {
-  return new Promise(async (resolve, reject) => {
-    const t = setTimeout(() => { waiter = null; reject(new Error('No answer to ' + cmd)); }, timeout);
-    waiter = r => { clearTimeout(t); resolve(r); };
-    buffer = '';
-    const data = new TextEncoder().encode(cmd + '\r');
-    try {
-      for (let i = 0; i < data.length; i += 20) {
-        const chunk = data.slice(i, i + 20);
-        if (writeChar.properties.writeWithoutResponse) await writeChar.writeValueWithoutResponse(chunk);
-        else await writeChar.writeValue(chunk);
-      }
-    } catch (e) { clearTimeout(t); waiter = null; reject(e); }
-  });
-}
-
-// Every message goes through this safety gate, one at a time.
-function send(cmd, timeout) {
-  if (!isAllowedCommand(cmd)) { log('BLOCKED (not read-only): ' + cmd); return Promise.reject(new Error('blocked')); }
-  const run = busy.then(() => rawSend(cmd, timeout));
-  busy = run.catch(() => {});
-  return run;
-}
-
-async function initAdapter() {
-  for (const c of ['ATZ', 'ATE0', 'ATL0', 'ATS0', 'ATH0', 'ATSP0']) {
-    try { const r = await send(c, 4000); log(`${c} → ${r.replace(/[\r\n>]+/g, ' ').trim()}`); } catch (e) { log(`${c} → (no answer)`); }
-  }
-}
-
-async function ask(cmd, timeout) {
-  try { const r = await send(cmd, timeout); log(`${cmd} → ${r.replace(/[\r\n>]+/g, ' | ').trim()}`); return r; }
-  catch (e) { log(`${cmd} → ${e.message}`); return ''; }
-}
-
-async function scan() {
-  $('scan').disabled = true; $('share').disabled = true;
-  setStatus('Checking… (about 30 seconds)', 'warn');
-  results = { time: new Date().toLocaleString() };
-  const first = await ask('0100', 20000);          // wakes up the car's network
-  results.connected = /4100/.test(first.replace(/\s/g, ''));
-  results.vin = parseVIN(await ask('0902', 12000));
-  results.mil = parseMIL(await ask('0101'));
-  results.stored = parseDTCs(await ask('03'), 0x43);
-  results.pending = parseDTCs(await ask('07'), 0x47);
-  results.permanent = parseDTCs(await ask('0A'), 0x4a);
-  results.live = [];
-  for (const p of LIVE_PIDS) {
-    const d = parsePid(await ask(p.pid, 4000), p.pid);
-    if (d && d.length) { try { results.live.push({ name: p.name, unit: p.unit, value: p.f(d) }); } catch (e) {} }
-  }
-  render();
-  $('scan').disabled = false; $('share').disabled = false;
-  setStatus('Checkup finished', 'ok');
-}
-
-function codeLine(c) { return `<div><span class="code">${c}</span> – ${DTC_HINTS[c] || 'ask Antigravity'}</div>`; }
-function render() {
-  $('results').hidden = false;
-  const r = results;
-  let s = '';
-  if (r.vin) s += `VIN: <b>${r.vin}</b><br>`;
-  if (r.mil) s += `Check engine light: ${r.mil.milOn ? '<span class="pill bad">ON</span>' : '<span class="pill ok">off</span>'} (${r.mil.codeCount} code${r.mil.codeCount === 1 ? '' : 's'} reported)<br>`;
-  if (!r.mil && !r.stored.length && !r.live.length) s += '<span class="pill bad">The car did not answer.</span> Check the key is ON, then try again. If it keeps happening, share the report anyway.';
-  $('summary').innerHTML = s;
-  $('codes').innerHTML =
-    `<h2>Stored codes</h2>${r.stored.length ? r.stored.map(codeLine).join('') : 'None'}` +
-    `<h2 style="margin-top:10px">Pending codes</h2>${r.pending.length ? r.pending.map(codeLine).join('') : 'None'}` +
-    `<h2 style="margin-top:10px">Permanent codes</h2>${r.permanent.length ? r.permanent.map(codeLine).join('') : 'None'}`;
-  $('live').innerHTML = '<tr><td colspan="2"><b>Live data</b></td></tr>' + (r.live.length ? r.live.map(x => `<tr><td>${x.name}</td><td>${x.value.toFixed(1)} ${x.unit}</td></tr>`).join('') : '<tr><td colspan="2">Nothing came back.</td></tr>');
-}
-
-function reportText() {
-  const r = results || {};
-  const L = [];
-  L.push('NAVIGATOR LINK REPORT — 2010 Lincoln Navigator');
-  L.push('Time: ' + (r.time || 'n/a') + '   Scanner: ' + (device && device.name || 'n/a'));
-  L.push('VIN: ' + (r.vin || 'not read'));
-  if (r.mil) L.push(`Check engine light: ${r.mil.milOn ? 'ON' : 'off'}; codes reported: ${r.mil.codeCount}`);
-  const f = (n, a) => L.push(`${n}: ${a && a.length ? a.map(c => c + (DTC_HINTS[c] ? ' (' + DTC_HINTS[c] + ')' : '')).join(', ') : 'none'}`);
-  f('Stored codes', r.stored); f('Pending codes', r.pending); f('Permanent codes', r.permanent);
-  L.push('Live data:');
-  (r.live || []).forEach(x => L.push(`  ${x.name}: ${x.value.toFixed(1)} ${x.unit}`));
-  L.push('', '--- raw activity log ---', ...logLines);
-  return L.join('\n');
-}
-
-async function share() {
-  const text = reportText();
-  const file = new File([text], 'navigator-report-' + Date.now() + '.txt', { type: 'text/plain' });
-  try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'Navigator Link report' });
-    else await navigator.share({ title: 'Navigator Link report', text });
-  } catch (e) { log('Share cancelled or unavailable: ' + e.message); }
-}
-function download() {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([reportText()], { type: 'text/plain' }));
-  a.download = 'navigator-report.txt'; a.click();
-}
-async function copy() { try { await navigator.clipboard.writeText(reportText()); log('Report copied.'); } catch (e) { log('Copy failed: ' + e.message); } }
-
-$('connect').onclick = connect; $('scan').onclick = scan; $('share').onclick = share; $('dl').onclick = download; $('copy').onclick = copy;
-if (!navigator.bluetooth) { setStatus('Open in Chrome on Android', 'bad'); log('Bluetooth is not available in this browser.'); }
-</script>
+<script src="ble.js" onerror="void 0"></script>
+<script src="demo.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>
